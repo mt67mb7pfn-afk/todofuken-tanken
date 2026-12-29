@@ -43,7 +43,7 @@ html.fs,.fs *{touch-action:none!important;overscroll-behavior:none}
 #sea{position:relative;min-height:0}
 #map{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:manipulation}
 #sea{overflow:hidden;border-radius:24px;background:radial-gradient(circle at 60% 45%,var(--sea2),var(--sea) 72%)}
-.p{stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:fill .15s}
+.p{stroke:var(--line);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer}
 .p:focus{outline:none}
 .p.on{fill:#ffe23d!important;stroke-width:3}
 .p.ask{fill:var(--red)!important;stroke:#fff;stroke-width:3;animation:bl 1s infinite alternate}
@@ -102,7 +102,17 @@ aside{background:var(--paper);border-radius:24px;padding:20px;overflow-y:auto;di
 .dg button{display:flex;flex-direction:column;align-items:center;border:0;border-radius:12px;background:var(--c);color:#2b2340;padding:4px 0;font-size:14px;line-height:1.3;min-height:44px}
 .dg .ch{width:100%;height:64px}
 .dg .lock{background:var(--soft);color:var(--ink)}.dg .lock .ch{filter:brightness(0);opacity:.25}
-.dg .gold{box-shadow:inset 0 0 0 4px #d99a00}
+/* 金わく: 金色の地・二重のふち・王冠・横切る光 */
+.dg button{position:relative}
+.gold{position:relative;overflow:hidden;color:#4a2b00!important;background:radial-gradient(circle at 50% 42%,#fffbe0 0 22%,transparent 60%),linear-gradient(135deg,#ffe680,#f5b81f 38%,#fff0a3 52%,#e39a08 72%,#ffd84a)!important}
+.gold::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px #a86400,inset 0 0 0 6px #ffe36b,inset 0 0 0 7.5px #c98200;z-index:2;pointer-events:none}
+.gold::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(90deg,transparent,#fffffff0,transparent);transform:translateX(-160%) skewX(-18deg);animation:shine 4s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+@keyframes shine{45%,100%{transform:translateX(420%) skewX(-18deg)}}
+.crown{position:absolute;top:5px;left:50%;width:30px;height:22px;margin-left:-15px;z-index:3}
+.dg .gold .ch{margin-top:20px}.dg .gold b{margin-bottom:5px}
+.stars{position:absolute;top:3px;left:6px;font-size:13px;line-height:1;color:#7a3e00}
+.stage.gold .crown{width:52px;height:38px;margin-left:-26px;top:9px}.stage.gold .ch{margin-top:34px}
+.get{background:linear-gradient(90deg,#f5b81f,#fff0a3,#f5b81f);color:#4a2b00!important;border-radius:12px;padding:8px 12px;box-shadow:inset 0 0 0 2px #a86400}
 @media(min-width:600px){.dg{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}.dg .ch{flex:1 1 0;min-height:0;height:0}}
 @media(min-width:600px) and (orientation:portrait){.dg{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:600px) and (orientation:landscape){.dg{grid-template-columns:repeat(12,minmax(0,1fr))}}
@@ -369,8 +379,10 @@ const fly=(to,oki=true)=>{$('#inset').style.display=paths[46].style.display=oki?
  const st=t=>{const k=Math.min(1,Math.max(0,(t-t0)/450)),q=1-(1-k)**3;setV(f.map((v,i)=>v+(to[i]-v)*q));if(k<1)raf=requestAnimationFrame(st);else deco()};raf=requestAnimationFrame(st)};
 const mark=(i,c)=>{paths.forEach(x=>x.classList.remove('on','ask','good'));if(i>=0){paths[i].classList.add(c);if(c!='on')$('#land').append(paths[i])}};
 const pop=i=>{const s=Math.min(104,map.clientWidth*.2)*px(),[x,y]=GEO[i];$('#pop').innerHTML=ch(i,`x="${x-s/2}" y="${Math.max(vb[1],y-s*1.12)}" width="${s}" height="${s}"`)};
+const CROWN='<svg class="crown" viewBox="0 0 60 44" aria-hidden="true"><path d="M6 38L2 12L18 23L30 4L42 23L58 12L54 38Z" fill="#ffd42e" stroke="#8a4b00" stroke-width="3.5" stroke-linejoin="round"/><circle cx="30" cy="28" r="4.5" fill="#e8392f"/><circle cx="15" cy="31" r="3" fill="#2f7ddb"/><circle cx="45" cy="31" r="3" fill="#2f7ddb"/></svg>';
+const isGold=i=>(save.ok[i]||0)>=3;
 const items=p=>`<ul class="items">${p.it.map(t=>`<li><b aria-hidden="true">${t[0]}</b>${t[1]}</li>`).join('')}</ul>`;
-const card=p=>`<div class="stage" style="background:${REG[p.r][1]}">${ch(p.i)}<b class="pop" style="color:#2b2340">${p.k}</b></div><div><span class="yomi">${p.y}</span><h2>${p.n}</h2></div>${items(p)}<p><b>県庁所在地</b>　${p.c}</p><p class="say">${p.t}</p>`.replace('<b>県庁所在地',p.i==0?'<b>道庁所在地':p.i==12?'<b>都庁所在地':p.i==25||p.i==26?'<b>府庁所在地':'<b>県庁所在地');
+const card=p=>`<div class="stage ${isGold(p.i)?'gold':''}" style="background:${REG[p.r][1]}">${isGold(p.i)?CROWN:''}${ch(p.i)}<b class="pop" style="color:#2b2340">${p.k}</b></div><div><span class="yomi">${p.y}</span><h2>${p.n}</h2></div>${items(p)}<p><b>県庁所在地</b>　${p.c}</p><p class="say">${p.t}</p>`.replace('<b>県庁所在地',p.i==0?'<b>道庁所在地':p.i==12?'<b>都庁所在地':p.i==25||p.i==26?'<b>府庁所在地':'<b>県庁所在地');
 const show=i=>{cur=i;mark(i,'on');pop(i);{const s=$('#side');s.className='';s.innerHTML=`<div class="card ex exp">${card(P[i])}</div>`}};
 $('#regs').innerHTML=[['日本ぜんぶ','#fff'],...REG.slice(0,7),['九州',REG[7][1]],['沖縄',REG[7][1]]].map((g,i)=>`<button data-r="${i-1}" style="--c:${g[1]}"><i style="background:${g[1]}"></i>${g[0]}</button>`).join('');
 const setReg=n=>{reg=n;document.querySelectorAll('#regs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r==n));n<0?fly([...FULL]):zoom(n,.06)};
@@ -403,13 +415,13 @@ const prog=()=>`<div class="bar" aria-hidden="true">${Array.from({length:Q.first
 const hint=()=>{const p=P[Q.list[Q.n].i],m=Q.list[Q.n].m;$('#after').innerHTML=`<p class="say">${m=='city'?`さいしょの文字は「${[...p.c][0]}」だよ。`:m=='food'?`${REG[p.r][0]}${p.i?'地方':''}にあるよ。`:`${m=='shape'?`${REG[p.r][0]}${p.i?'地方':''}にあるよ。`:''}名産品は ${p.it.map(t=>t[1]).join('、')}。`}</p>`};
 const answer=i=>{if(!Q||Q.done)return;Q.done=true;const q=Q.list[Q.n],p=P[q.i],ok=i==p.i;
  if(!q.re)Q.res.push(ok);
- let fresh=false;
- if(ok){fresh=!save.ok[p.i];save.ok[p.i]=(save.ok[p.i]||0)+1;if(save.ng[p.i])save.ng[p.i]--;if(fresh)Q.fresh.push(p.i);beep([523,659,784,1047])}
+ let fresh=false,gold=false;
+ if(ok){fresh=!save.ok[p.i];save.ok[p.i]=(save.ok[p.i]||0)+1;gold=save.ok[p.i]==3;if(save.ng[p.i])save.ng[p.i]--;if(fresh)Q.fresh.push(p.i);beep(gold?[523,659,784,1047,1319,1568]:[523,659,784,1047])}
  else{save.ng[p.i]=2;if(!Q.miss.includes(p.i))Q.miss.push(p.i);if(!q.re)Q.list.push({i:p.i,m:q.m,re:1});beep([330,262])}
  store();$('.bar').outerHTML=prog();
  document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;b.classList.add(+b.dataset.a==p.i?'yes':'no')});
  mark(p.i,'good');if(q.m!='place')zoom(zone(p),.3);
- $('#side').className='ans';$('#after').innerHTML=`<div class="fin"><h3 class="res ${ok?'y':''}">${ok?(fresh?'せいかい！なかまになった！':'せいかい！'):`おしい！ ${q.m=='city'?p.c:p.n} だよ`}</h3><button class="big" data-next>${Q.n+1<Q.list.length?'つぎへ':'けっかを見る'}</button></div><div class="card ex">${card(p)}</div>`;
+ $('#side').className='ans';$('#after').innerHTML=`<div class="fin"><h3 class="res ${ok?'y':''} ${gold?'get':''}">${ok?(gold?'やった！金わくゲット！':fresh?'せいかい！なかまになった！':'せいかい！'):`おしい！ ${q.m=='city'?p.c:p.n} だよ`}</h3><button class="big" data-next>${Q.n+1<Q.list.length?'つぎへ':'けっかを見る'}</button></div><div class="card ex">${card(p)}</div>`;
  $('[data-next]').focus({preventScroll:true});if(narrow())$('[data-next]').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})};
 const next=()=>{if(++Q.n<Q.list.length){ask();if(narrow())scrollTo({top:0});return}
  const s=Q.res.filter(Boolean).length,n=Q.first;mark(-1);fly([...FULL]);if(s==n)beep([523,659,784,1047,1319]);
@@ -419,7 +431,7 @@ $('#side').addEventListener('click',v=>{const b=v.target.closest('button');if(!b
 addEventListener('keydown',v=>{if(tab=='quiz'&&Q&&!Q.done&&/^[1-4]$/.test(v.key))document.querySelectorAll('.opts button')[v.key-1]?.click()});
 
 /* ---- 図鑑 ---- */
-const dex=()=>{const n=got();$('#dex').innerHTML=`<div id="dh"><h2>なかまずかん ${n} / 47</h2><p>${n==47?'全員なかまになったよ！':'正解するとなかまになるよ。3回正解で金のわく！'}${cloudOK?'（クラウドに保存中）':''}</p><button class="plain" data-rs="spell">ふっかつのじゅもん</button>${n||weak().length?'<button class="plain" data-rs="ask">リセット</button>':''}</div><div class="dg">${P.map(p=>{const k=save.ok[p.i]||0;return`<button data-see="${p.i}" class="${k?k>=3?'gold':'':'lock'}" style="--c:${REG[p.r][1]}" aria-label="${p.n} ${k?p.k:'まだなかまじゃない'}${k>=3?' 金メダル':''}">${ch(p.i)}<b>${p.s}</b></button>`}).join('')}</div>`};
+const dex=()=>{const n=got();$('#dex').innerHTML=`<div id="dh"><h2>なかまずかん ${n} / 47</h2>${P.some(p=>isGold(p.i))?`<b class="get">金わく ${P.filter(p=>isGold(p.i)).length}</b>`:''}<p>${n==47?'全員なかまになったよ！':'★3つ（3回正解）で金わく！'}${cloudOK?'（クラウドに保存中）':''}</p><button class="plain" data-rs="spell">ふっかつのじゅもん</button>${n||weak().length?'<button class="plain" data-rs="ask">リセット</button>':''}</div><div class="dg">${P.map(p=>{const k=save.ok[p.i]||0;return`<button data-see="${p.i}" class="${k?k>=3?'gold':'':'lock'}" style="--c:${REG[p.r][1]};--d:${(p.i%12)*.12}s" aria-label="${p.n} ${k?p.k:'まだなかまじゃない'}${k>=3?' 金わく':''}">${k>=3?CROWN:k?`<span class="stars" aria-hidden="true">${'★'.repeat(k)+'☆'.repeat(3-k)}</span>`:''}${ch(p.i)}<b>${p.s}</b></button>`}).join('')}</div>`};
 $('#dex').onclick=v=>{const k=v.target.closest('[data-rs]')?.dataset.rs;
 
  if(k=='ask'){$('#dh').innerHTML='<p><b>ほんとうにリセットする？</b> 記録がぜんぶ消えて、もとにもどせないよ。</p><button class="plain" data-rs="no">やめる</button><button class="big" data-rs="yes">ぜんぶ消す</button>';$('[data-rs=no]').focus();return}
